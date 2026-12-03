@@ -158,6 +158,7 @@ def gepetto_webhook():
 
 ```python
 gepetto.get_job(job_id)        # a job, finished or not
+gepetto.delete_job(job_id)     # deletes its images and what was sent with it; the job stays, in status "deleted"
 gepetto.wait_for_job(job_id)   # waits for a job started with a webhook
 gepetto.list_jobs(status="error", limit=10)
 gepetto.account()              # key type, test renders used, webhook secret

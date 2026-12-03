@@ -208,3 +208,13 @@ def test_a_transition_from_a_job_sends_the_api_names() -> None:
 
     assert api.requests[0]["url"].endswith("/v2/video/transition")
     assert api.requests[0]["body"] == {"jobId": "job_9", "prompt": "The furniture appears", "webhook": "https://me/hook"}
+
+
+def test_delete_job_sends_a_delete() -> None:
+    api = FakeApi((200, job("deleted")))
+
+    result = client(api).delete_job("job_1")
+
+    assert result.status == "deleted"
+    assert api.requests[0]["method"] == "DELETE"
+    assert api.requests[0]["url"].endswith("/v2/job/job_1")

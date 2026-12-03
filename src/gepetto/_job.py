@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Literal, Mapping
 
-JobStatus = Literal["pending", "processing", "success", "error"]
+JobStatus = Literal["pending", "processing", "success", "error", "deleted"]
 
 
 @dataclass(frozen=True)
@@ -18,7 +18,7 @@ class Job:
 
     id: str
     status: str
-    """``pending``, ``processing``, ``success`` or ``error``."""
+    """``pending``, ``processing``, ``success``, ``error``, or ``deleted`` (delete_job())."""
     tool: str
     """``declutter``, ``furnish``, ``sunshine``, ``creative-redesign``, ``surfaces``, ``enhance``, ``upscale``,
     ``camera-move`` or ``transition``."""

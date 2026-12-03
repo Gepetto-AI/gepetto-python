@@ -319,6 +319,12 @@ class Gepetto:
         """A job, finished or not."""
         return Job.from_dict(self._get(f"/job/{quote(job_id, safe='')}"))
 
+    def delete_job(self, job_id: str) -> Job:
+        """Deletes the images of a finished job (photo, mask, result, and the photo of an upload it came from) and what
+        was sent with it. The job stays, in status "deleted", with its tool, price and dates. A running job: job_running."""
+        status, data = self._send("DELETE", f"/job/{quote(job_id, safe='')}", None, None, time.monotonic() + self.timeout)
+        return Job.from_dict(_json(status, data))
+
     def wait_for_job(self, job_id: str, *, timeout: float | None = None) -> Job:
         """Waits for a job started with a webhook, or after a timeout. Returns it once its image is ready."""
         deadline = time.monotonic() + (timeout if timeout is not None else self.timeout)
@@ -418,7 +424,8 @@ class Gepetto:
         retry_connection: bool = False,
     ) -> tuple[int, Any]:
         """Sends a request, with retries after a network error, a 429 or a 5xx (a POST only with an idempotency key)."""
-        retryable = method == "GET" or idempotency_key is not None
+        # GET and DELETE are safe to repeat; a POST only with an idempotency key
+        retryable = method in ("GET", "DELETE") or idempotency_key is not None
         headers = {
             "Authorization": f"Bearer {self._api_key}",
             "Accept": "application/json",
